@@ -7,6 +7,12 @@ export const GEO_LABEL: Record<string, string> = {
   australia: 'Australia-wide', global: 'Global',
 }
 
+// The same places as the reader picks them: short enough for a button.
+export const GEO_SHORT: Record<Geo, string> = {
+  melbourne: 'Melbourne', regional_vic: 'Regional', vic: 'Victoria',
+  australia: 'Australia',
+}
+
 const YEARS: Record<Exclude<Range, 'all'>, number> = { '1y': 1, '3y': 3, '5y': 5, '10y': 10 }
 
 // Single source of truth for turning a raw metric key into a display-ready

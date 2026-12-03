@@ -21,7 +21,14 @@ async function gotoDashboard(page: import('@playwright/test').Page, url = '/') {
   await page.addInitScript(() => {
     try { localStorage.setItem('vh.welcomeSeen', '1') } catch { /* ignore */ }
   })
-  await page.goto(url)
+  await page.goto(briefing(url))
+}
+
+// The street is the site's front door; the briefing has its own address.
+// Every test here that drives the briefing asks for it by name (the street's
+// own tests, at the end of the file, cover the front door and old links).
+function briefing(url: string) {
+  return /[?&]view=/.test(url) ? url : `${url}${url.includes('?') ? '&' : '?'}view=briefing`
 }
 
 // Shared by every axe scan that runs against the live dashboard (not the
@@ -372,7 +379,7 @@ test.describe('sections personalisation (2.5)', () => {
 
 test.describe('first-run welcome modal', () => {
   test('blocks a cold load; Show everything enters and does not re-show on reload', async ({ page }) => {
-    await page.goto('/')   // plain: no bypass, so the modal appears
+    await page.goto(briefing('/'))   // plain: no bypass, so the modal appears
     const dialog = page.getByRole('dialog', { name: /choose your sections/i })
     await expect(dialog).toBeVisible()
     // Enter is disabled until at least one section is chosen.
@@ -389,7 +396,7 @@ test.describe('first-run welcome modal', () => {
   })
 
   test('Enter opens exactly the chosen section and Esc cannot skip', async ({ page }) => {
-    await page.goto('/')
+    await page.goto(briefing('/'))
     const dialog = page.getByRole('dialog', { name: /choose your sections/i })
     await expect(dialog).toBeVisible()
     // Esc does not dismiss a required dialog.
@@ -406,7 +413,7 @@ test.describe('first-run welcome modal', () => {
   })
 
   test('the modal itself has no serious axe violations', async ({ page }) => {
-    await page.goto('/')
+    await page.goto(briefing('/'))
     await expect(page.getByRole('dialog', { name: /choose your sections/i })).toBeVisible()
     // Scope axe to the OPEN dialog only (dialog[open] = the welcome modal;
     // the SectionsControl popover dialog is closed/display:none). This keeps
@@ -679,5 +686,192 @@ test.describe('modal geography chip (Task 2, 2026-08-03)', () => {
     await expect(dialog).toBeVisible()
     await expect(dialog.getByText(
       /^(Melbourne|Regional Vic|Victoria-wide|Australia|Global)$/)).toBeVisible()
+  })
+})
+
+// --- The street: the landing page ---
+
+test.describe('the street', () => {
+  const label = (page: Page, id: string) => page.locator(`#street-label-${id}`)
+  const panel = (page: Page) => page.getByTestId('street-panel')
+
+  // Still by default, so nothing a test clicks is moving under the pointer;
+  // 'with motion allowed' below turns it back on for the tests that need it.
+  test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: 'reduce' }) })
+
+  test('is the front door: every stop carries a figure and opens its panel', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'The housing market, as a street' })).toBeVisible()
+    await expect(page.locator('.street-label')).toHaveCount(11)
+    await expect(label(page, 'bank')).toContainText('%')
+    await expect(page.getByText(/Stand-in picture/)).toBeVisible()
+    // The page itself never scrolls sideways; only the picture does.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+    await label(page, 'bank').click()
+    await expect(panel(page)).toBeVisible()
+    await expect(page).toHaveURL(/[?&]h=bank/)
+    await expect(panel(page).getByRole('heading', { name: 'The bank' })).toBeFocused()
+    await expect(panel(page).locator('article svg[role="img"]').first()).toBeVisible()
+    await expect(label(page, 'bank')).toHaveAttribute('aria-expanded', 'true')
+    // The open stop is in the part of the picture the panel leaves clear.
+    const box = (await label(page, 'bank').boundingBox())!
+    const clear = (await page.getByTestId('street-scroller').boundingBox())!
+    const covered = await panel(page).evaluate(el => getComputedStyle(el).position === 'absolute'
+      ? el.getBoundingClientRect().width : 0)
+    expect(box.x).toBeGreaterThanOrEqual(clear.x - 1)
+    expect(box.x + box.width).toBeLessThanOrEqual(clear.x + clear.width - covered + 1)
+
+    await page.goBack()
+    await expect(panel(page)).toHaveCount(0)
+    await expect(page).not.toHaveURL(/[?&]h=/)
+  })
+
+  test('is operable from the keyboard: Enter opens, Escape closes and focus returns', async ({ page }) => {
+    await page.goto('/')
+    await label(page, 'people').focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(label(page, 'rent')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(panel(page).getByRole('heading', { name: 'The flats to let' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(panel(page)).toHaveCount(0)
+    await expect(label(page, 'rent')).toBeFocused()
+    await expect(page).not.toHaveURL(/[?&]h=/)
+  })
+
+  test('a far stop is brought into view when it is opened from the list', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('region', { name: 'The street at a glance' })
+      .getByRole('button', { name: /The land release/ }).click()
+    await expect(panel(page)).toBeVisible()
+    await expect(label(page, 'land')).toBeInViewport()
+    await expect(label(page, 'bank')).not.toBeInViewport()
+  })
+
+  test('a chart opened from a panel closes back to the panel', async ({ page }) => {
+    await page.goto('/?h=bank')
+    await panel(page).getByRole('button', { name: /open details/ }).first().click()
+    const dialog = page.locator('dialog[open]')
+    await expect(dialog).toBeVisible()
+    await expect(page).toHaveURL(/[?&]h=bank&s=/)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(panel(page)).toBeVisible()
+    await expect(page).toHaveURL(/[?&]h=bank$/)
+  })
+
+  test('switches to the briefing and back, and opens the briefing at a section', async ({ page }) => {
+    await page.addInitScript(() => {
+      try { localStorage.setItem('vh.welcomeSeen', '1') } catch { /* ignore */ }
+    })
+    await page.goto('/')
+    const views = page.getByRole('navigation', { name: 'Views' })
+    await views.getByRole('link', { name: 'Briefing' }).click()
+    await expect(page).toHaveURL(/[?&]view=briefing/)
+    await expect(page.locator('nav[aria-label="Filters and sections"]')).toBeVisible()
+    await page.getByRole('navigation', { name: 'Views' }).getByRole('link', { name: 'Street' }).click()
+    await expect(page.getByTestId('street-stage')).toBeVisible()
+
+    await label(page, 'rent').click()
+    await panel(page).getByRole('link', { name: /Open the briefing at/ }).click()
+    await expect(page).toHaveURL(/view=briefing.*sections=rents/)
+    const rents = page.locator('section[aria-label="Rents & vacancy"]')
+    await expect(rents.locator('h2 button')).toHaveAttribute('aria-expanded', 'true')
+    await expect(rents).toBeInViewport()
+    await page.goBack()
+    await expect(panel(page)).toBeVisible()
+  })
+
+  test('a link written before the street existed still opens the briefing', async ({ page }) => {
+    await page.addInitScript(() => {
+      try { localStorage.setItem('vh.welcomeSeen', '1') } catch { /* ignore */ }
+    })
+    await page.goto('/?s=cash_rate')
+    await expect(page.locator('dialog[open]')).toBeVisible()
+    await expect(page.locator('nav[aria-label="Filters and sections"]')).toBeAttached()
+    await expect(page.getByTestId('street-stage')).toHaveCount(0)
+  })
+
+  test('starts still for a reader who asked for less motion, with arrows to move the picture', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible()
+    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+    const scroller = page.getByTestId('street-scroller')
+    await page.getByRole('button', { name: 'Move along the street, toward the edge of town' }).click()
+    await expect.poll(() => scroller.evaluate(el => el.scrollLeft)).toBeGreaterThan(100)
+    await expect(page.getByRole('button', { name: 'Move along the street, toward the city' })).toBeVisible()
+  })
+
+  test('has no serious axe violations, closed or with a stop open', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('.street-label')).toHaveCount(11)
+    const scan = async () => {
+      const results = await new AxeBuilder({ page }).analyze()
+      return results.violations.filter(v => v.impact === 'serious' || v.impact === 'critical')
+        .map(v => `${v.id}: ${v.nodes[0]?.target}`)
+    }
+    expect(await scan()).toEqual([])
+    await label(page, 'house').click()
+    await expect(panel(page).locator('article svg[role="img"]').first()).toBeVisible()
+    // The panel slides in; scan it at rest.
+    await page.waitForTimeout(400)
+    expect(await scan()).toEqual([])
+  })
+
+  test.describe('with motion allowed', () => {
+    test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: 'no-preference' }) })
+
+    test('the tram, cars and trees run, and Pause holds them where they are', async ({ page }) => {
+      await page.goto('/')
+      const pause = page.getByRole('button', { name: 'Pause motion' })
+      await expect(pause).toBeVisible()
+      const running = () => page.evaluate(() =>
+        document.getAnimations().filter(a => a.playState === 'running').length)
+      await expect.poll(running).toBeGreaterThan(5)
+      await pause.click()
+      await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible()
+      expect(await running()).toBe(0)
+      const where = () => page.evaluate(() =>
+        [...document.querySelectorAll('.street-mover')].map(m => getComputedStyle(m).transform).join('|'))
+      const held = await where()
+      await page.waitForTimeout(300)
+      expect(await where()).toBe(held)
+      // Remembered on the next visit.
+      await page.reload()
+      await expect(page.getByRole('button', { name: 'Play motion' })).toBeVisible()
+    })
+
+    test('the picture follows the mouse, far things slower than near, and rests while a stop is open', async ({ page, isMobile }) => {
+      test.skip(isMobile, 'a touch screen swipes the picture instead')
+      await page.goto('/')
+      const scroller = page.getByTestId('street-scroller')
+      const box = (await scroller.boundingBox())!
+      const left = () => scroller.evaluate(el => el.scrollLeft)
+      const y = box.y + box.height * 0.3
+      await page.mouse.move(box.x + 60, y)
+      await page.mouse.move(box.x + box.width - 60, y, { steps: 20 })
+      const max = await scroller.evaluate(el => el.scrollWidth - el.clientWidth)
+      await expect.poll(left).toBeGreaterThan(max - 2)
+      // The far layer has slid behind the street.
+      expect(await page.locator('.street-back').evaluate(el => el.style.transform)).toMatch(/translate3d\(\d/)
+      await expect(page.locator('.street-arrow')).toHaveCount(0)
+      await page.mouse.move(box.x + box.width / 2, y, { steps: 10 })
+      await expect.poll(async () => Math.abs(await left() - max / 2)).toBeLessThan(4)
+
+      // Open a stop: the picture settles on it and stops following.
+      await page.locator('#street-label-social').click()
+      await expect(page.getByTestId('street-panel')).toBeVisible()
+      let settled = -1
+      await expect.poll(async () => {
+        const was = settled
+        settled = await left()
+        return settled === was
+      }, { intervals: [300] }).toBe(true)
+      await page.mouse.move(box.x + 80, y, { steps: 10 })
+      await page.waitForTimeout(500)
+      expect(await left()).toBe(settled)
+      await expect(page.locator('.street-arrow').first()).toBeVisible()
+    })
   })
 })

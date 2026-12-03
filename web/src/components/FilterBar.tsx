@@ -1,13 +1,9 @@
 import { useRef } from 'react'
 import { GEOS, RANGES, type Geo, type Range } from '../lib/urlState'
+import { GEO_SHORT } from '../lib/selectors'
 import { SectionsControl } from './SectionsControl'
 
-const GEO_SHORT: Record<Geo, string> = {
-  melbourne: 'Melbourne', regional_vic: 'Regional', vic: 'Victoria',
-  australia: 'Australia',
-}
-
-function Segmented<T extends string>({ options, value, label, format, onPick, touch }: {
+export function Segmented<T extends string>({ options, value, label, format, onPick, touch }: {
   options: readonly T[]; value: T; label: string
   format: (o: T) => string; onPick: (o: T) => void
   // Design review P1-touch: this same component renders both in the

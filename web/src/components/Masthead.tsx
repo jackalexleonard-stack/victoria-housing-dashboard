@@ -24,12 +24,15 @@ function FailedSourcesDisclosure({ failed }: { failed: FailedSource[] }) {
   )
 }
 
-export function Masthead({ generatedAt, failedSources }: {
-  generatedAt: string; failedSources: FailedSource[] }) {
+export function Masthead({ generatedAt, failedSources, nav }: {
+  generatedAt: string; failedSources: FailedSource[]
+  // The switch between the street and the briefing.
+  nav?: React.ReactNode }) {
   return (
     <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-6 pb-4">
       <h1 className="font-display text-3xl">Victorian Housing</h1>
       <span className="text-sm text-muted">a daily briefing</span>
+      {nav}
       <span className="text-xs text-faint ml-auto num">
         as at {fmtDate(generatedAt)}</span>
       {failedSources.length > 0

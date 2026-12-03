@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadAll } from './lib/load'
 import type { ChartSpec, NewsData, SiteData } from './lib/types'
-import { siteIsStale, staleness } from './lib/staleness'
-import { fmtDate, fmtPeriod } from './lib/format'
+import { failedSources as failedSourcesOf, siteIsStale, staleness } from './lib/staleness'
+import { fmtDate } from './lib/format'
 import { sectionOutageNotice, type SectionState } from './lib/sections'
 import { bandFor, hiddenTitles, isDeadChart, SCOPE_BADGE } from './lib/geoBands'
 import { GEO_LABEL } from './lib/selectors'
 import { buildRows, heightClassFor } from './lib/rows'
 import { useUrlState } from './lib/urlState'
 import { PALETTE } from './theme/tokens'
-import { Masthead, type FailedSource } from './components/Masthead'
+import { Masthead } from './components/Masthead'
+import { ViewSwitch } from './components/ViewSwitch'
+import { DATA_URL, SiteFooter } from './components/SiteFooter'
 import { FilterBar } from './components/FilterBar'
 import { TodaySection } from './components/TodaySection'
 import { ChartCard } from './components/ChartCard'
@@ -19,9 +21,6 @@ import { DetailView } from './components/DetailView'
 import { WelcomeModal } from './components/WelcomeModal'
 import { Popover } from './components/Popover'
 import { ExplainerPanel } from './components/StatusChip'
-
-const DATA_URL =
-  'https://github.com/jackalexleonard-stack/victoria-housing-dashboard/tree/main/data'
 
 function Skeleton() {
   return (
@@ -100,7 +99,7 @@ function writeSectionOverrides(overrides: Record<string, SectionState>) {
 export default function App({ now = new Date() }: { now?: Date }) {
   const [data, setData] = useState<{ site: SiteData; news: NewsData } | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const { state, setFilters, openDetail, closeDetail, setCompare, setSections } = useUrlState()
+  const { state, setFilters, openDetail, closeDetail, setCompare, setSections, setView } = useUrlState()
   const [active, setActive] = useState('today')
   // Precedence at load: URL > localStorage > default-closed (spec §4). A
   // URL-seeded view is NOT persisted until the user actually toggles
@@ -147,6 +146,14 @@ export default function App({ now = new Date() }: { now?: Date }) {
     }, { rootMargin: '-20% 0px -70% 0px' })
     Object.values(sectionsRef.current).forEach(el => el && io.observe(el))
     return () => io.disconnect()
+  }, [data])
+
+  // "Open the briefing at Prices", from the street: the address opens that
+  // section and the history entry names it, so the reader lands on it.
+  useEffect(() => {
+    if (!data) return
+    const at: unknown = history.state?.arriveAt
+    if (typeof at === 'string' && sectionsRef.current[at]) setScrollTarget(at)
   }, [data])
 
   // Runs after the freshly-expanded section's body has actually mounted, so
@@ -213,13 +220,7 @@ export default function App({ now = new Date() }: { now?: Date }) {
     try { localStorage.setItem(WELCOME_KEY, '1') } catch { /* ignore */ }
     setShowWelcome(false)
   }
-  const failedSources: FailedSource[] = Object.values(site.series)
-    .filter(s => staleness(s, now).kind === 'failed')
-    .map(s => ({
-      source: s.meta.source_name ?? 'Unknown source',
-      vintage: s.meta.last_data_date
-        ? fmtPeriod(s.meta.last_data_date, s.meta.frequency) : 'No data',
-    }))
+  const failedSources = failedSourcesOf(site.series, now)
   // Today never collapses; every themed section is closed unless the user
   // opened it (2.5: no viewport-aware default — absent override = closed).
   const sectionOpen = (id: string): boolean => {
@@ -240,7 +241,8 @@ export default function App({ now = new Date() }: { now?: Date }) {
 
   return (
     <main className="max-w-5xl mx-auto px-4 pb-16">
-      <Masthead generatedAt={site.generated_at} failedSources={failedSources} />
+      <Masthead generatedAt={site.generated_at} failedSources={failedSources}
+                nav={<ViewSwitch state={state} onView={setView} />} />
       {siteIsStale(site.generated_at, now) && (
         <p role="alert" className="text-sm rounded-md px-3 py-2 mb-3"
            style={{ background: PALETTE.chip_warn, color: PALETTE.chip_warn_text }}>
@@ -402,10 +404,7 @@ export default function App({ now = new Date() }: { now?: Date }) {
           </section>
         )
       })}
-      <footer className="text-xs text-faint border-t border-line mt-12 pt-4">
-        Free public sources, updated daily by GitHub Actions ·{' '}
-        <a className="underline" href={DATA_URL}>data & methodology</a>
-      </footer>
+      <SiteFooter />
       {showWelcome && (
         <WelcomeModal sections={contentSections} onEnter={enterFromWelcome} />
       )}

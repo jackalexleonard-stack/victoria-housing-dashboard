@@ -1,0 +1,118 @@
+/* The street view. Provisional styling: the mechanics are final, the look of
+   the labels, panel and controls is to be redrawn from the Paper design. */
+
+.street-stage { position: relative; background: #12101a; user-select: none; -webkit-user-select: none; }
+.street-picture { position: relative; }
+
+/* The picture pans in a native scroller, so a swipe, a trackpad and keyboard
+   focus all move it without any script. Its scrollbar is hidden: the arrows,
+   the mouse and the labels do that job. */
+.street-scroller {
+  position: relative; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.street-scroller::-webkit-scrollbar { display: none; }
+.street-scroller[data-pan='drag'] { cursor: grab; }
+.street-scroller[data-drag='true'], .street-scroller[data-drag='true'] .street-hit { cursor: grabbing; }
+
+.street-track { position: relative; }
+.street-fit { position: relative; overflow: hidden; }
+
+/* Everything inside the world is laid out in the picture's own pixels and
+   scaled as one. */
+.street-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.street-world img, .street-world video {
+  position: absolute; display: block; max-width: none; pointer-events: none;
+  -webkit-user-drag: none;
+}
+.street-back, .street-mover, .street-sway { will-change: transform; }
+.street-mover { left: 0; }
+.street-mover[data-flip='true'] > img { transform: scaleX(-1); }
+.street-mover > img { position: static; width: 100%; height: 100%; }
+.street-mover { position: absolute; }
+
+.street-overlay { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.street-hit { pointer-events: all; cursor: pointer; fill: transparent; }
+.street-dim { transition: opacity 220ms ease; }
+.street-ring { fill: none; stroke: #fff; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  transition: opacity 160ms ease; }
+.street-leader { stroke: rgba(236, 234, 244, 0.85); stroke-width: 1px; vector-effect: non-scaling-stroke;
+  transition: stroke 160ms ease; }
+.street-leader-case { stroke: rgba(18, 16, 26, 0.45); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.street-dot { fill: #eceaf4; stroke: rgba(18, 16, 26, 0.7); vector-effect: non-scaling-stroke; stroke-width: 1.5px;
+  transition: fill 160ms ease; }
+.street-spot[data-lit='true'] .street-leader { stroke: var(--blue); }
+.street-spot[data-lit='true'] .street-dot { fill: var(--blue); }
+
+/* A label: the thing's name and its one live figure. */
+.street-label {
+  position: absolute; transform: translate(-50%, -100%);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 6px 10px 7px; border-radius: 10px; text-align: left; white-space: nowrap;
+  background: #1f1c2b; color: var(--ink);
+  border: 1px solid rgba(236, 234, 244, 0.18);
+  box-shadow: 0 6px 18px rgba(8, 6, 14, 0.38);
+  cursor: pointer; transition: border-color 160ms ease, background 160ms ease;
+}
+.street-label:hover, .street-label[data-lit='true'] { border-color: var(--blue); }
+.street-label[aria-expanded='true'] { background: #26324a; border-color: var(--blue); }
+.street-label-name { font-size: 10.5px; line-height: 14px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); font-weight: 600; }
+.street-label-fig { font-size: 14px; line-height: 18px; }
+.street-label-fig b { font-weight: 600; font-feature-settings: 'tnum' 1; }
+.street-label-fig span { color: var(--muted); font-size: 12px; }
+/* On a small picture the label keeps the figure and drops the words (they
+   are still in the label's spoken name). */
+.street-stage[data-compact='true'] .street-label-fig span { display: none; }
+@media (pointer: coarse) { .street-label { min-height: 44px; justify-content: center; } }
+
+.street-arrow, .street-motion {
+  position: absolute; z-index: 3; display: grid; place-items: center;
+  background: rgba(31, 28, 43, 0.9); color: var(--ink);
+  border: 1px solid rgba(236, 234, 244, 0.2); cursor: pointer;
+}
+.street-arrow { top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 999px; }
+.street-arrow:hover, .street-motion:hover { border-color: var(--blue); color: var(--blue); }
+.street-arrow[data-side='left'] { left: 12px; }
+.street-arrow[data-side='right'] { right: 12px; }
+.street-motion { left: 12px; bottom: 12px; height: 32px; padding: 0 12px 0 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.street-motion svg { width: 16px; height: 16px; }
+@media (pointer: coarse) { .street-motion { height: 44px; padding: 0 16px 0 12px; } }
+
+/* The pop-out panel: over the right of the picture on a wide screen, below
+   it on a narrow one. */
+.street-panel { background: var(--bg); color: var(--ink); user-select: text; -webkit-user-select: text; }
+@media (min-width: 1024px) {
+  .street-panel {
+    position: absolute; z-index: 4; top: 0; right: 0; bottom: 0; width: 440px;
+    overflow-y: auto; overscroll-behavior: contain;
+    border-left: 1px solid var(--line); box-shadow: -18px 0 40px rgba(8, 6, 14, 0.45);
+    animation: street-panel-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes street-panel-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.street-panel-head {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; padding: 16px 16px 12px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.street-panel-close {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px -8px -8px 0;
+  border-radius: 999px; color: var(--muted); cursor: pointer;
+}
+.street-panel-close:hover { color: var(--blue); }
+.street-panel-body { padding: 14px 16px 20px; }
+@media (max-width: 1023.98px) {
+  .street-panel-head, .street-panel-body { max-width: 720px; margin-inline: auto; }
+}
+.street-panel-steps {
+  display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.street-panel-steps button {
+  display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 8px; font-size: 13px; color: var(--muted); cursor: pointer;
+}
+.street-panel-steps button:hover { border-color: var(--blue); color: var(--blue); }

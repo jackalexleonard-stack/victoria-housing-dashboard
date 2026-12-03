@@ -40,3 +40,16 @@ export function nextUpdate(e: SeriesEntry, now: Date): string | null {
 export function siteIsStale(generatedAt: string, now: Date): boolean {
   return now.getTime() - Date.parse(generatedAt) > 48 * 3_600_000
 }
+
+// The sources the daily updater could not reach, with the vintage of what is
+// still on hand, for the masthead's "N sources unavailable" disclosure.
+export function failedSources(series: Record<string, SeriesEntry>, now: Date):
+    { source: string; vintage: string }[] {
+  return Object.values(series)
+    .filter(s => staleness(s, now).kind === 'failed')
+    .map(s => ({
+      source: s.meta.source_name ?? 'Unknown source',
+      vintage: s.meta.last_data_date
+        ? fmtPeriod(s.meta.last_data_date, s.meta.frequency) : 'No data',
+    }))
+}
