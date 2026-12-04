@@ -4,10 +4,10 @@
   "source_url": "multiple feeds \u2014 see pipeline/sources/news.py",
   "frequency": "daily",
   "status": "ok",
-  "last_fetched": "2026-12-03T01:40:44Z",
+  "last_fetched": "2026-12-04T04:01:32Z",
   "feeds_ok": 11,
   "feeds_failed": 0,
-  "item_count": 502,
-  "last_item_date": "2026-12-02",
+  "item_count": 504,
+  "last_item_date": "2026-12-04",
   "error": null
 }
