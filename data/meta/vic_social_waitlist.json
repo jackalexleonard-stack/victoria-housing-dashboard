@@ -4,8 +4,8 @@
   "source_url": "https://www.homes.vic.gov.au/applications-victorian-housing-register-vhr",
   "frequency": "quarterly",
   "status": "failed",
-  "last_fetched": "2026-12-07T12:35:54Z",
-  "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.homes.vic.gov.au/applications-victorian-housing-register-vhr",
+  "last_fetched": "2026-12-08T14:00:52Z",
+  "error": "ReadTimeout: HTTPSConnectionPool(host='www.homes.vic.gov.au', port=443): Read timed out. (read timeout=60)",
   "last_data_date": "2026-03-31",
   "last_changed": "2026-07-16T05:41:09Z"
 }
