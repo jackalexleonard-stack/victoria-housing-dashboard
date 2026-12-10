@@ -4,8 +4,8 @@
   "source_url": "https://fred.stlouisfed.org/",
   "frequency": "daily",
   "status": "ok",
-  "last_fetched": "2026-12-09T15:53:26Z",
+  "last_fetched": "2026-12-10T17:38:41Z",
   "error": null,
-  "last_data_date": "2026-12-07",
-  "last_changed": "2026-12-09T15:53:26Z"
+  "last_data_date": "2026-12-08",
+  "last_changed": "2026-12-10T17:38:41Z"
 }

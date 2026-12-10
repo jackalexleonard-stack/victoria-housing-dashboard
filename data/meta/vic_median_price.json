@@ -4,6 +4,6 @@
   "source_url": "https://reiv.com.au/property-data/median-prices",
   "frequency": "quarterly",
   "status": "failed",
-  "last_fetched": "2026-12-09T16:03:09Z",
+  "last_fetched": "2026-12-10T17:48:26Z",
   "error": "ValueError: no REIV median-price table found on the page"
 }
