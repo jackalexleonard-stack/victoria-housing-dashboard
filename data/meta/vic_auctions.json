@@ -4,6 +4,6 @@
   "source_url": "https://www.domain.com.au/auction-results/melbourne/",
   "frequency": "weekly",
   "status": "failed",
-  "last_fetched": "2026-12-13T17:07:54Z",
-  "error": "RuntimeError: no reachable auction source: https://www.cotality.com/au/insights/auction-market-results -> HTTPError; https://www.domain.com.au/auction-results/melbourne/ -> HTTPError"
+  "last_fetched": "2026-12-14T18:34:14Z",
+  "error": "ValueError: no auction clearance rate found on the page"
 }
