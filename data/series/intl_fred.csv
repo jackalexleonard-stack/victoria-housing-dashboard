@@ -6015,6 +6015,11 @@ date,region,metric,value,unit
 2026-12-04,global,brent_crude,96.89,usd_per_barrel
 2026-12-07,global,brent_crude,95.19,usd_per_barrel
 2026-12-08,global,brent_crude,101.36,usd_per_barrel
+2026-12-09,global,brent_crude,95.7,usd_per_barrel
+2026-12-10,global,brent_crude,90.83,usd_per_barrel
+2026-12-11,global,brent_crude,84.37,usd_per_barrel
+2026-12-14,global,brent_crude,84.28,usd_per_barrel
+2026-12-15,global,brent_crude,83.33,usd_per_barrel
 2015-01-02,global,us_10y_treasury,2.12,percent
 2015-01-05,global,us_10y_treasury,2.04,percent
 2015-01-06,global,us_10y_treasury,1.97,percent
@@ -9003,3 +9008,4 @@ date,region,metric,value,unit
 2026-12-10,global,us_10y_treasury,4.93,percent
 2026-12-11,global,us_10y_treasury,4.88,percent
 2026-12-14,global,us_10y_treasury,4.86,percent
+2026-12-15,global,us_10y_treasury,4.84,percent
