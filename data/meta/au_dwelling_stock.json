@@ -3,9 +3,9 @@
   "source_name": "ABS Total Value of Dwellings (RES_DWELL_ST)",
   "source_url": "https://data.api.abs.gov.au/rest/data/RES_DWELL_ST/4+5.2+AUS.Q",
   "frequency": "quarterly",
-  "status": "ok",
-  "last_fetched": "2026-12-22T09:47:42Z",
-  "error": null,
+  "status": "failed",
+  "last_fetched": "2026-12-23T09:30:33Z",
+  "error": "HTTPError: 503 Service Temporarily Unavailable",
   "last_data_date": "2026-09-30",
   "last_changed": "2026-12-01T20:19:27Z"
 }

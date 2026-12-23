@@ -3,9 +3,9 @@
   "source_name": "ABS Population & components of change (ERP_COMP_Q)",
   "source_url": "https://data.api.abs.gov.au/rest/data/ERP_COMP_Q/3+9+10.2+AUS.Q",
   "frequency": "quarterly",
-  "status": "ok",
-  "last_fetched": "2026-12-22T09:47:41Z",
-  "error": null,
+  "status": "failed",
+  "last_fetched": "2026-12-23T09:30:25Z",
+  "error": "HTTPError: 503 Service Temporarily Unavailable",
   "last_data_date": "2026-06-30",
   "last_changed": "2026-12-17T09:11:52Z"
 }

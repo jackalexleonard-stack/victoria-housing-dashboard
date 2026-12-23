@@ -3,9 +3,9 @@
   "source_name": "ABS Producer Price Indexes \u2014 Victoria building construction outputs (PPI)",
   "source_url": "https://data.api.abs.gov.au/rest/data/PPI/1.1450001+1451374+1451550.OUTPUT.Q",
   "frequency": "quarterly",
-  "status": "ok",
-  "last_fetched": "2026-12-22T09:47:38Z",
-  "error": null,
+  "status": "failed",
+  "last_fetched": "2026-12-23T09:30:10Z",
+  "error": "HTTPError: 503 Service Temporarily Unavailable",
   "last_data_date": "2026-09-30",
   "last_changed": "2026-10-30T09:31:00Z"
 }

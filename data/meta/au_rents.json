@@ -3,9 +3,9 @@
   "source_name": "ABS Consumer Price Index \u2014 Rents, weighted average of eight capital cities (CPI)",
   "source_url": "https://data.api.abs.gov.au/rest/data/CPI/1+3.115522+131186+20003.10.50+2.M",
   "frequency": "monthly",
-  "status": "ok",
-  "last_fetched": "2026-12-22T09:47:46Z",
-  "error": null,
+  "status": "failed",
+  "last_fetched": "2026-12-23T09:30:57Z",
+  "error": "HTTPError: 503 Service Temporarily Unavailable",
   "last_data_date": "2026-10-31",
   "last_changed": "2026-11-25T12:01:50Z"
 }
