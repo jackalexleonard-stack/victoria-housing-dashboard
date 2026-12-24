@@ -4,7 +4,7 @@
   "source_url": "https://data.api.abs.gov.au/rest/data/PPI/1.8102576+8104602+8104643+8104620.INPUT.Q",
   "frequency": "quarterly",
   "status": "failed",
-  "last_fetched": "2026-12-23T09:30:02Z",
+  "last_fetched": "2026-12-24T09:47:07Z",
   "error": "HTTPError: 503 Service Temporarily Unavailable",
   "last_data_date": "2026-09-30",
   "last_changed": "2026-10-30T09:30:58Z"
