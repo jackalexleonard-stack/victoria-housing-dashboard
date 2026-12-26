@@ -4,7 +4,7 @@
   "source_url": "https://data.api.abs.gov.au/rest/data/ERP_COMP_SA_ASGS2021/10+9+6+3.GCCSA.2GMEL+2RVIC.A",
   "frequency": "annual",
   "status": "failed",
-  "last_fetched": "2026-12-25T09:50:51Z",
+  "last_fetched": "2026-12-26T09:22:43Z",
   "error": "HTTPError: 503 Service Temporarily Unavailable",
   "last_data_date": "2025-12-31",
   "last_changed": "2026-07-24T00:05:58Z"

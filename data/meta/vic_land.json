@@ -4,8 +4,8 @@
   "source_url": "https://www.land.vic.gov.au/valuations/resources-and-reports/urban-development-program",
   "frequency": "annual",
   "status": "failed",
-  "last_fetched": "2026-12-25T09:54:56Z",
-  "error": "HTTPError: 504 Gateway Time-out",
+  "last_fetched": "2026-12-26T09:26:10Z",
+  "error": "ValueError: no metro greenfield WFS layer found in the UDP catalogue",
   "last_data_date": "2024-12-31",
   "last_changed": "2026-08-03T07:49:13Z"
 }
