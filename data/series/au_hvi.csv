@@ -5,12 +5,14 @@ date,region,metric,value,unit
 2026-09-30,australia,hvi_change_mom,-1.26,percent
 2026-10-31,australia,hvi_change_mom,-1.46,percent
 2026-11-30,australia,hvi_change_mom,-1.95,percent
+2026-12-31,australia,hvi_change_mom,-2.09,percent
 2026-06-30,australia,hvi_change_yoy,6.13,percent
 2026-07-31,australia,hvi_change_yoy,3.9,percent
 2026-08-31,australia,hvi_change_yoy,1.01,percent
 2026-09-30,australia,hvi_change_yoy,-1.89,percent
 2026-10-31,australia,hvi_change_yoy,-4.96,percent
 2026-11-30,australia,hvi_change_yoy,-8.0,percent
+2026-12-31,australia,hvi_change_yoy,-10.4,percent
 2025-07-17,australia,hvi_index,210.78,index
 2025-07-18,australia,hvi_index,210.78,index
 2025-07-19,australia,hvi_index,210.81,index
@@ -544,3 +546,4 @@ date,region,metric,value,unit
 2026-12-29,australia,hvi_index,199.69,index
 2026-12-30,australia,hvi_index,199.61,index
 2026-12-31,australia,hvi_index,199.53,index
+2027-01-01,australia,hvi_index,199.44,index
